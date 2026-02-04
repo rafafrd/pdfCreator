@@ -1,3 +1,4 @@
+import doc from "pdfkit";
 import pdfModel from "../models/pdf.model.js";
 import pdfDocument from "pdfkit";
 
@@ -20,6 +21,7 @@ const pdfController = {
   selecionaTodos: async (req, res) => {
     try {
       const data = await pdfModel.selectAll();
+      console.log("Resultado", data);
       if (data.length == 0) {
         return res
           .status(200)
@@ -38,7 +40,7 @@ const pdfController = {
       documento
         .font("Helvetica-Bold")
         .fontSize(18)
-        .text(DataTransfer.title || "Relatório de Estoque", {
+        .text(data.title || "Relatório de Estoque", {
           align: "center",
         });
 
@@ -69,10 +71,54 @@ const pdfController = {
       documento.font("Helvetica");
 
       posV += rowHeight;
+
+      data.forEach((item) => {
+        //verifica quebra de página
+        if (posV > documento.page.height - 50) {
+          documento.addPage();
+          posV = 50;
+        }
+        documento
+          .moveTo(50, posV - 5)
+          .lineTo(50, posV + 15)
+          .stroke();
+        // Use 'item' para popular
+        documento.text(item.nome, 50, posV);
+
+        // é a metade entre 50 e 450 (posição do preço)
+        documento
+          .moveTo(290, posV - 5)
+          .lineTo(290, posV + 15)
+          .stroke();
+
+        documento.text(item.quantidade, 300, posV);
+        documento
+          .moveTo(440, posV - 5)
+          .lineTo(440, posV + 15)
+          .stroke();
+        documento.text(`R$ ${item.preco}`, 450, posV);
+        documento
+          .moveTo(550, posV - 5)
+          .lineTo(550, posV + 15)
+          .stroke();
+
+        // Cria lnha horizontal
+        documento
+          .moveTo(50, posV + 15)
+          .lineTo(550, posV + 15)
+          .stroke();
+        posV += rowHeight;
+      });
+
+      // finalizando o PDF
+
+      documento.end();
+      res.status(200);
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Ocorreu um erro no servidor" });
     }
   },
 };
+
 export default pdfController;
