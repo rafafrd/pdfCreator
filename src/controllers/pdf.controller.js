@@ -29,7 +29,7 @@ const pdfController = {
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader(
         "Content-Disposition",
-        "attachment;filefaname=relatorio.pdf",
+        'attachment; filename="relatorio.pdf"',
       );
 
       const documento = new pdfDocument();
@@ -44,9 +44,31 @@ const pdfController = {
 
       documento.moveDown();
 
-      const rowHeinght = 20;
+      const rowHeight = 20;
 
-      let y = documento.y;
+      let posV = documento.y;
+
+      documento.fontSize(12);
+
+      // Cabeçalho
+
+      // documento.text("ID", 50, posV);
+      // documento.text("Produto", 150, posV);
+      // documento.text("Preço", 250, posV);
+      // documento.text("Quantididade", 350, posV);
+
+      documento.text("Produto", 50, posV);
+      documento.text("Quantididade", 300, posV);
+      documento.text("Preço", 450, posV);
+
+      documento
+        .moveTo(50, posV + 15)
+        .lineTo(550, posV + 15)
+        .stroke();
+
+      documento.font("Helvetica");
+
+      posV += rowHeight;
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Ocorreu um erro no servidor" });
